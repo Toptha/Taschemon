@@ -17,6 +17,19 @@
     <!-- NEW: Player HP Text -->
 
     <ImageView
+        android:id="@+id/imageView2"
+        android:layout_width="7131dp"
+        android:layout_height="112dp"
+        android:layout_marginTop="300dp"
+        android:translationX="-750dp"
+        android:translationY="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.384"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/battlebar" />
+
+    <ImageView
         android:id="@+id/enemyMonImage"
         android:layout_width="150dp"
         android:layout_height="150dp"
@@ -24,15 +37,18 @@
         android:layout_marginEnd="156dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:src="@drawable/enemy_mon_1" />
+        tools:src="@drawable/enemy_mon_blonde" />
+
+    <!-- NEW: Battle Log Text to show messages -->
 
     <TextView
         android:id="@+id/enemyHpText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="180dp"
+        android:layout_marginEnd="164dp"
         android:layout_marginBottom="20dp"
         android:background="#80000000"
+        android:fontFamily="@font/pokemon"
         android:padding="8dp"
         android:textColor="@android:color/white"
         android:textSize="18sp"
@@ -40,25 +56,24 @@
         app:layout_constraintEnd_toEndOf="parent"
         tools:text="HP: 100" />
 
-    <!-- NEW: Battle Log Text to show messages -->
-
     <ImageView
         android:id="@+id/playerMonImage"
         android:layout_width="150dp"
         android:layout_height="150dp"
         android:layout_marginStart="136dp"
-        android:layout_marginBottom="28dp"
+        android:layout_marginBottom="84dp"
         android:src="@drawable/pandore"
-        app:layout_constraintBottom_toTopOf="@+id/battleLogText"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
     <TextView
         android:id="@+id/playerHpText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="168dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginStart="136dp"
+        android:layout_marginBottom="12dp"
         android:background="#80000000"
+        android:fontFamily="@font/pokemon"
         android:padding="8dp"
         android:textColor="@android:color/white"
         android:textSize="18sp"
@@ -66,21 +81,25 @@
         app:layout_constraintStart_toStartOf="parent"
         tools:text="HP: 100" />
 
+    <!-- This layout holds the "Fight" and "Run" buttons -->
     <TextView
         android:id="@+id/battleLogText"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="42dp"
+        android:layout_marginBottom="4dp"
         android:background="#A6000000"
+        android:fontFamily="@font/pokemon"
         android:gravity="center"
         android:padding="12dp"
-        android:text="A wild Pokémon appeared!"
+        android:text="A wild Tasche-mon appeared!"
         android:textColor="@android:color/white"
-        android:textSize="20sp"
-        app:layout_constraintBottom_toTopOf="@+id/playerChoiceLayout"
+        android:textSize="14sp"
+        android:translationY="27dp"
+        app:layout_constraintBottom_toTopOf="@+id/imageView2"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <!-- This layout holds the "Fight" and "Run" buttons -->
     <LinearLayout
         android:id="@+id/playerChoiceLayout"
         android:layout_width="match_parent"
@@ -96,6 +115,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:background="#00FFFFFF"
+            android:backgroundTint="#00FFFFFF"
+            android:fontFamily="@font/pokemon"
+            android:textColor="#000000"
+            android:textColorHighlight="#FFFFFF"
+            android:textColorHint="#FFFFFF"
+            android:textColorLink="#FFFFFF"
             android:text="FIGHT" />
 
         <Button
@@ -103,6 +129,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:background="#00FFFFFF"
+            android:backgroundTint="#00FFFFFF"
+            android:fontFamily="@font/pokemon"
+            android:textColor="#000000"
+            android:textColorHighlight="#FFFFFF"
+            android:textColorHint="#FFFFFF"
+            android:textColorLink="#FFFFFF"
             android:text="RUN" />
     </LinearLayout>
 
@@ -119,11 +152,63 @@
         app:layout_constraintStart_toStartOf="parent"
         tools:visibility="visible">
 
-        <Button android:id="@+id/btnAttack1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="Tackle (15)" />
-        <Button android:id="@+id/btnAttack2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="Scratch (20)" />
-        <Button android:id="@+id/btnAttack3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="Slam (30)" />
-        <Button android:id="@+id/btnAttack4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="Hyper Beam (50)" />
+        <Button
+            android:id="@+id/btnAttack1"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_columnWeight="1"
+            android:background="#00FFFFFF"
+            android:backgroundTint="#00FFFFFF"
+            android:fontFamily="@font/pokemon"
+            android:text="Tackle (15)"
+            android:textColor="#000000"
+            android:textColorHighlight="#01FFFFFF"
+            android:textColorHint="#00FFFFFF" />
+
+        <Button
+            android:id="@+id/btnAttack2"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_columnWeight="1"
+            android:background="#00FFFFFF"
+            android:backgroundTint="#00FFFFFF"
+            android:fontFamily="@font/pokemon"
+            android:text="Scratch (20)"
+            android:textColor="#000000"
+            android:textColorHighlight="#FFFFFF"
+            android:textColorHint="#FFFFFF"
+            android:textColorLink="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnAttack3"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_columnWeight="1"
+            android:background="#00FFFFFF"
+            android:backgroundTint="#00FFFFFF"
+            android:fontFamily="@font/pokemon"
+            android:text="Slam (30)"
+            android:textColor="#000000"
+            android:textColorHighlight="#FFFFFF"
+            android:textColorHint="#FFFFFF"
+            android:textColorLink="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnAttack4"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_columnWeight="1"
+            android:background="#00FFFFFF"
+            android:backgroundTint="#00FFFFFF"
+            android:fontFamily="@font/pokemon"
+            android:text="Hyper Beam (50)"
+            android:textColor="#000000"
+            android:textColorHighlight="#FFFFFF"
+            android:textColorHint="#FFFFFF"
+            android:textColorLink="#FFFFFF" />
 
     </GridLayout>
+
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,11 +1,14 @@
 package com.example.taschemon // Your package name
 
 import android.content.Intent
+import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.widget.* // Imports Button, GridLayout, ImageView, LinearLayout, TextView, Toast
 
 class BattleActivity : AppCompatActivity() {
@@ -86,6 +89,8 @@ class BattleActivity : AppCompatActivity() {
         runButton.setOnClickListener {
             Toast.makeText(this, "You ran away safely!", Toast.LENGTH_SHORT).show()
             finish() // Close this activity and go back to the map
+            // ADD THIS LINE FOR THE FADE ANIMATION:
+            overridePendingTransition(R.anim.enter_fade_in_delayed, R.anim.exit_fade_out)
         }
 
         // --- 5. Setup Attack Button Listeners ---
@@ -109,62 +114,127 @@ class BattleActivity : AppCompatActivity() {
     }
 
     private fun performPlayerAttack(damage: Int) {
-        // Hide attack menu to prevent spam-clicking
         attackMenuLayout.visibility = View.GONE
 
         // --- Player's Turn ---
-        enemyHP -= damage
-        if (enemyHP < 0) enemyHP = 0 // HP can't go below zero
-        updateHpText()
-        battleLogText.text = "You dealt $damage damage!"
-        enemyImageView.setImageResource(currentEnemyHurtSpriteId) // Show the hurt sprite
+        battleLogText.text = "You used an attack!"
 
-        // Use a Handler to create a delay. This makes it feel like a "turn".
+        // --- NEW: Player Attack Animation ---
+        playerImageView.animate()
+            .translationXBy(200f) // Move 200 pixels to the right
+            .setDuration(200)      // Over 200 milliseconds
+            .withEndAction {        // What to do when this animation finishes
+                // When player slides forward, then deal damage and animate enemy hurt
+                enemyHP -= damage
+                if (enemyHP < 0) enemyHP = 0
+                updateHpText()
+                battleLogText.text = "Enemy took $damage damage!"
+                enemyImageView.setImageResource(currentEnemyHurtSpriteId) // Show enemy hurt sprite
+
+                // Then, animate player moving back
+                playerImageView.animate()
+                    .translationXBy(-200f) // Move 200 pixels back to original position
+                    .setDuration(200)
+                    .start() // Start the player moving back animation
+            }
+            .start() // Start the player moving forward animation
+
+        // Use a Handler to create a short delay for sprite change and next turn
+        // This delay should be longer than the animation duration to allow it to play
         Handler(Looper.getMainLooper()).postDelayed({
-            // After 1 sec, change sprite back to normal
-            enemyImageView.setImageResource(currentEnemySpriteId)
+            enemyImageView.setImageResource(currentEnemySpriteId) // Change enemy sprite back to normal
 
-            // Check if enemy is defeated
             if (enemyHP <= 0) {
-                endBattle(didPlayerWin = true) // Player wins!
+                endBattle(didPlayerWin = true)
             } else {
-                // If not defeated, it's the enemy's turn
                 performEnemyAttack()
             }
-        }, 1000) // 1000ms = 1 second delay
+        }, 1200) // Adjusted delay: 200ms (move out) + 200ms (move back) + 800ms for hurt sprite visibility
     }
 
+
     private fun performEnemyAttack() {
-        val enemyDamage = 20 // Enemy always does 20 damage
-        battleLogText.text = "Enemy attacks and deals $enemyDamage damage!"
+        val enemyDamage = 20
+        battleLogText.text = "Enemy attacks!"
 
-        // --- Enemy's Turn ---
-        playerHP -= enemyDamage
-        if (playerHP < 0) playerHP = 0
-        updateHpText()
-        playerImageView.setImageResource(R.drawable.pandore) // Show player hurt sprite
+        // --- NEW: Enemy Attack Animation ---
+        enemyImageView.animate()
+            .translationXBy(-200f) // Move 200 pixels to the left
+            .setDuration(200)
+            .withEndAction {
+                // When enemy slides forward, then deal damage and animate player hurt
+                playerHP -= enemyDamage
+                if (playerHP < 0) playerHP = 0
+                updateHpText()
+                battleLogText.text = "You took $enemyDamage damage!"
+                playerImageView.setImageResource(R.drawable.pandore) // Show player hurt sprite
 
-        // Wait another second
+                // Then, animate enemy moving back
+                enemyImageView.animate()
+                    .translationXBy(200f) // Move 200 pixels back
+                    .setDuration(200)
+                    .start()
+            }
+            .start() // Start the enemy moving forward animation
+
         Handler(Looper.getMainLooper()).postDelayed({
-            // Change player sprite back
-            playerImageView.setImageResource(R.drawable.pandore)
+            playerImageView.setImageResource(R.drawable.pandore) // Change player sprite back
 
-            // Check if player is defeated
             if (playerHP <= 0) {
-                endBattle(didPlayerWin = false) // Player loses!
+                endBattle(didPlayerWin = false)
             } else {
-                // Turn is over. Show the "Fight/Run" menu again.
                 battleLogText.text = "What will you do?"
                 playerChoiceLayout.visibility = View.VISIBLE
             }
-        }, 1000) // 1 second delay
+        }, 1200) // Adjusted delay
     }
 
     private fun endBattle(didPlayerWin: Boolean) {
-        // This function navigates to the Victory/Defeat screen
-        val intent = Intent(this, VictoryActivity::class.java)
-        intent.putExtra("BATTLE_WON", didPlayerWin)
-        startActivity(intent)
-        finish() // Close the battle screen
+        if (didPlayerWin) {
+            // --- PLAYER WON ---
+            val intent = Intent(this, VictoryActivity::class.java)
+            intent.putExtra("BATTLE_WON", true)
+            startActivity(intent)
+            // ADD THIS LINE FOR THE FADE ANIMATION:
+            overridePendingTransition(R.anim.enter_fade_in_delayed, R.anim.exit_fade_out)
+            finish()
+
+        } else {
+            // --- PLAYER LOST ---
+            Toast.makeText(this, "You were defeated!", Toast.LENGTH_LONG).show()
+            finish()
+            // ADD THIS LINE FOR THE FADE ANIMATION:
+            overridePendingTransition(R.anim.enter_fade_in_delayed, R.anim.exit_fade_out)
+        }
+    }
+    private fun hideSystemUI() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.insetsController?.let {
+                it.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = (
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            // Set the content to appear under the system bars so that the
+                            // content doesn't resize when the system bars hide and show.
+                            or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                            or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                            // Hide the nav bar and status bar
+                            or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            or View.SYSTEM_UI_FLAG_FULLSCREEN)
+        }
+    }
+
+    // It's a good practice to show system bars again when the activity is paused or destroyed
+    // if the user might navigate away and expect them in other apps.
+    // For a game that's always fullscreen, this might be less critical.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            hideSystemUI()
+        }
     }
 }
